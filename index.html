@@ -19,6 +19,15 @@ h2 { font-size: 18px; margin: 0 0 8px; }
 ul { margin: 0; padding-left: 20px; }
 a { color: var(--accent); }
 .btn { display: inline-block; background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+.downloads { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.dl { display: flex; flex-direction: column; min-width: 190px; flex: 1; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; }
+.dl strong { font-size: 16px; }
+.dl span { color: var(--muted); font-size: 13px; }
+.dl.mine { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dl.mine span { color: rgba(255,255,255,.85); }
+.version { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+.card ol { margin: 0; padding-left: 20px; }
+.card h3 { font-size: 15px; margin: 14px 0 4px; }
 footer { color: var(--muted); font-size: 14px; margin-top: 40px; }
 </style>
 </head>
@@ -26,7 +35,34 @@ footer { color: var(--muted); font-size: 14px; margin-top: 40px; }
 <main>
   <h1>XMeeting Notes</h1>
   <p class="lead">Gravador de reuniões para Windows, macOS e Linux. Grava o áudio completo da reunião no seu computador, transcreve e resume.</p>
-  <p><a class="btn" href="https://github.com/MarcusHaugg/XMeeting_Notes_Aberto/releases/latest">Baixar o app</a></p>
+  <div class="downloads">
+    <a class="dl" id="dl-win" data-os="win" data-ext=".exe" href="https://github.com/MarcusHaugg/XMeeting_Notes_Aberto/releases/latest"><strong>Baixar para Windows</strong><span>Windows 10 e 11</span></a>
+    <a class="dl" id="dl-mac" data-os="mac" data-ext=".dmg" href="https://github.com/MarcusHaugg/XMeeting_Notes_Aberto/releases/latest"><strong>Baixar para Mac</strong><span>macOS 14.2+, Apple M1 ou mais novo</span></a>
+    <a class="dl" id="dl-linux" data-os="linux" data-ext=".AppImage" href="https://github.com/MarcusHaugg/XMeeting_Notes_Aberto/releases/latest"><strong>Baixar para Linux</strong><span>AppImage, 64 bits</span></a>
+  </div>
+  <p class="version" id="version">Versão mais recente · <a href="https://github.com/MarcusHaugg/XMeeting_Notes_Aberto/releases">todas as versões</a></p>
+
+  <div class="card">
+    <h2>Como instalar</h2>
+    <h3>Windows</h3>
+    <ol>
+      <li>Abra o arquivo baixado. Se o Windows avisar "editor desconhecido", clique em <strong>Mais informações → Executar assim mesmo</strong>.</li>
+      <li>O app instala para o seu usuário e cria um atalho na Área de Trabalho.</li>
+    </ol>
+    <h3>Mac</h3>
+    <ol>
+      <li>Abra o arquivo baixado e arraste o XMeeting Notes para <strong>Aplicativos</strong>.</li>
+      <li>Na primeira vez, o macOS diz que não pôde verificar o app: clique em <strong>OK</strong> (não em "Mover para o Lixo").</li>
+      <li>Abra <strong>Ajustes do Sistema → Privacidade e Segurança</strong>, desça até "XMeeting Notes foi bloqueado" e clique em <strong>Abrir Mesmo Assim</strong>.</li>
+      <li>Na primeira gravação, permita <strong>Microfone</strong> e <strong>Gravação de áudio do sistema</strong>.</li>
+    </ol>
+    <h3>Primeiro acesso</h3>
+    <ol>
+      <li>Clique em <strong>Continuar com Google</strong> e entre com a sua conta, pessoal ou de empresa.</li>
+      <li>Para ver a agenda, clique em <strong>Conectar agenda</strong>. O Google mostra "o Google não verificou este app": clique em <strong>Avançado → Acessar XMeeting Notes</strong> e permita.</li>
+    </ol>
+    <p>Depois de instalado, o app se atualiza sozinho no Windows e avisa quando há versão nova no Mac.</p>
+  </div>
 
   <div class="card">
     <h2>O que ele faz</h2>
@@ -46,5 +82,25 @@ footer { color: var(--muted); font-size: 14px; margin-top: 40px; }
   <p><a href="privacidade.html">Política de privacidade</a></p>
   <footer>XMeeting Notes · contato: <a href="mailto:marcusarenharthaugg@gmail.com">marcusarenharthaugg@gmail.com</a></footer>
 </main>
+<script>
+// Aponta cada botão para o instalador da última versão publicada e destaca o do sistema de quem visita.
+(function () {
+  var ua = navigator.userAgent;
+  var mine = /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : null;
+  if (mine) document.getElementById('dl-' + mine).classList.add('mine');
+  fetch('https://api.github.com/repos/MarcusHaugg/XMeeting_Notes_Aberto/releases/latest')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel || !rel.assets) return;
+      document.querySelectorAll('.dl').forEach(function (a) {
+        var asset = rel.assets.find(function (x) { return x.name.slice(-a.dataset.ext.length) === a.dataset.ext; });
+        if (asset) a.href = asset.browser_download_url;
+      });
+      var v = document.getElementById('version');
+      v.firstChild.textContent = 'Versão ' + rel.tag_name.replace(/^v/, '') + ' · ';
+    })
+    .catch(function () { /* sem API: os botões levam à página de versões */ });
+})();
+</script>
 </body>
 </html>
